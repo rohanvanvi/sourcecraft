@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sourcecraft — MSME vendor matching</title>
+  <meta name="description" content="Semantic vendor discovery for MSME procurement. Describe what you need in plain English and rank the suppliers that fit." />
+  <meta name="theme-color" content="#09090b" id="themeColor" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FD366E'/%3E%3Cpath d='M15 19v27M49 19v27M15 31c6.5-9 27.5-9 34 0' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/static/vendor/phosphor.css" />
+  <link rel="stylesheet" href="/static/css/app.css" />
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("sourcecraft.theme");
+        document.documentElement.dataset.theme = stored === "light" ? "light" : "dark";
+      } catch (error) {
+        document.documentElement.dataset.theme = "dark";
+      }
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#queryInput">Skip to search</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Workspace navigation">
+      <div class="side-head">
+        <a class="brand" href="/" id="brandHome" aria-label="Sourcecraft home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+              <path d="M3.5 19.5v-15M20.5 19.5v-15M3.5 10.5c4.8-6.6 12.2-6.6 17 0" />
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <span class="brand-name">sourcecraft</span>
+            <span class="brand-sub">MSME matching</span>
+          </span>
+        </a>
+        <button class="icon-btn sidebar-close" id="sidebarClose" type="button" aria-label="Close navigation">
+          <i class="ph ph-x" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <button class="new-search-btn" id="newSearchBtn" type="button">
+        <i class="ph ph-plus" aria-hidden="true"></i>
+        <span>New search</span>
+        <kbd>⌘K</kbd>
+      </button>
+
+      <nav class="side-nav" aria-label="Primary navigation">
+        <p class="side-kicker">Workspace</p>
+        <a class="nav-item is-active" href="/" id="discoverNav">
+          <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+          <span>Discover</span>
+          <span class="nav-active-dot" aria-hidden="true"></span>
+        </a>
+        <button class="nav-item" type="button" id="howItWorksBtn">
+          <i class="ph ph-circles-four" aria-hidden="true"></i>
+          <span>How it works</span>
+        </button>
+        <a class="nav-item" href="/docs" target="_blank" rel="noreferrer">
+          <i class="ph ph-file-text" aria-hidden="true"></i>
+          <span>API reference</span>
+          <i class="ph ph-arrow-up-right nav-external" aria-hidden="true"></i>
+        </a>
+      </nav>
+
+      <section class="side-section" aria-labelledby="recentLabel">
+        <div class="side-section-head">
+          <span class="side-kicker" id="recentLabel">Recent</span>
+          <button class="side-text-btn" id="clearRecent" type="button" hidden>Clear</button>
+        </div>
+        <div class="recent-list" id="recentList"></div>
+      </section>
+
+      <section class="side-section" aria-labelledby="catalogueLabel">
+        <div class="side-section-head">
+          <span class="side-kicker" id="catalogueLabel">Catalogue</span>
+          <span class="ready-mini"><span class="live-dot" aria-hidden="true"></span><span id="readyText">Ready</span></span>
+        </div>
+        <div class="catalogue-card">
+          <div class="cat-stat">
+            <span class="cat-value" id="statVendors">—</span>
+            <span class="cat-label">vendors</span>
+          </div>
+          <div class="cat-stat">
+            <span class="cat-value" id="statCategories">—</span>
+            <span class="cat-label">categories</span>
+          </div>
+          <div class="cat-stat">
+            <span class="cat-value" id="statCities">—</span>
+            <span class="cat-label">cities</span>
+          </div>
+        </div>
+        <p class="side-note"><i class="ph ph-info" aria-hidden="true"></i>Synthetic sample data for the prototype.</p>
+      </section>
+
+      <footer class="side-footer">
+        <div class="side-footer-row">
+          <div class="model-info">
+            <i class="ph ph-cpu" aria-hidden="true"></i>
+            <div>
+              <span id="modelName">all-MiniLM-L6-v2</span>
+              <small>384-d · cosine · FAISS</small>
+            </div>
+          </div>
+          <span class="version-tag">v0.2</span>
+        </div>
+        <div class="author-credit">
+          <span>Built by <a href="https://github.com/rohanvanvi/sourcecraft" target="_blank" rel="noreferrer">Rohan Vanvi</a></span>
+        </div>
+      </footer>
+    </aside>
+
+    <button class="sidebar-scrim" id="sidebarScrim" type="button" aria-label="Close navigation" tabindex="-1"></button>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">
+            <i class="ph ph-list" aria-hidden="true"></i>
+          </button>
+          <div class="crumb">
+            <span>Workspace</span>
+            <i class="ph ph-caret-right" aria-hidden="true"></i>
+            <strong>Discover</strong>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <a class="api-link" href="/docs" target="_blank" rel="noreferrer">
+            <i class="ph ph-book-open-text" aria-hidden="true"></i>
+            <span>API docs</span>
+            <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
+          </a>
+          <span class="status-pill" id="statusPill" data-state="loading" title="Connecting to the search index">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="statusText">Connecting</span>
+          </span>
+          <button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme">
+            <i class="ph ph-moon" aria-hidden="true"></i>
+          </button>
+        </div>
+      </header>
+
+      <div class="thread-scroll" id="threadScroll">
+        <div class="thread" id="thread">
+          <section class="hero" id="hero" aria-labelledby="heroTitle">
+            <span class="hero-badge"><span class="hero-badge-dot" aria-hidden="true"></span>MSME vendor matching</span>
+            <h1 class="hero-title" id="heroTitle">Find the vendor<br /><span class="title-accent">that fits.</span></h1>
+            <p class="hero-copy">Describe the part, process, or capability you need. Sourcecraft ranks 40 synthetic MSME profiles by semantic similarity, then blends category and location signals.</p>
+
+            <div class="example-block">
+              <div class="example-label"><span>Example briefs</span><span class="example-count">03</span></div>
+              <div class="example-grid" aria-label="Example searches">
+                <button class="example-card" type="button" data-query="CNC machining of aerospace brackets with tight tolerances">
+                  <span class="example-icon"><i class="ph ph-cube" aria-hidden="true"></i></span>
+                  <span class="example-copy">
+                    <strong>Precision machining</strong>
+                    <span>5-axis · titanium · AS9100</span>
+                  </span>
+                  <i class="ph ph-arrow-up-right example-arrow" aria-hidden="true"></i>
+                </button>
+                <button class="example-card" type="button" data-query="Flexible food packaging for snacks with compostable film">
+                  <span class="example-icon"><i class="ph ph-package" aria-hidden="true"></i></span>
+                  <span class="example-copy">
+                    <strong>Flexible packaging</strong>
+                    <span>Pouches · lamination · food-safe</span>
+                  </span>
+                  <i class="ph ph-arrow-up-right example-arrow" aria-hidden="true"></i>
+                </button>
+                <button class="example-card" type="button" data-query="EV battery pack enclosures in lightweight aluminium">
+                  <span class="example-icon"><i class="ph ph-battery-charging" aria-hidden="true"></i></span>
+                  <span class="example-copy">
+                    <strong>EV components</strong>
+                    <span>Enclosures · sheet metal · Gujarat</span>
+                  </span>
+                  <i class="ph ph-arrow-up-right example-arrow" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="hero-footer">
+              <button class="how-link" type="button" id="howItWorksHero">
+                <i class="ph ph-circles-four" aria-hidden="true"></i>
+                How the ranking works
+              </button>
+              <span class="hero-disclaimer">Built by Rohan Vanvi · Synthetic catalogue · runs locally</span>
+            </div>
+          </section>
+
+          <div class="turns" id="turns"></div>
+        </div>
+      </div>
+
+      <div class="composer-dock">
+        <form class="composer" id="composerForm" autocomplete="off" novalidate>
+          <div class="composer-box">
+            <label class="sr-only" for="queryInput">Describe what you need</label>
+            <textarea id="queryInput" name="query" rows="1" maxlength="500" spellcheck="true"
+              placeholder="Describe the part, process, or capability you need…" aria-describedby="composerHint"></textarea>
+
+            <div class="composer-toolbar">
+              <div class="filter-row">
+                <div class="select-field">
+                  <i class="ph ph-squares-four" aria-hidden="true"></i>
+                  <label class="sr-only" for="categoryFilter">Category preference</label>
+                  <select id="categoryFilter">
+                    <option value="">Any category</option>
+                  </select>
+                  <i class="ph ph-caret-down caret" aria-hidden="true"></i>
+                </div>
+                <div class="select-field">
+                  <i class="ph ph-map-pin" aria-hidden="true"></i>
+                  <label class="sr-only" for="locationFilter">Location preference</label>
+                  <select id="locationFilter">
+                    <option value="">Any location</option>
+                  </select>
+                  <i class="ph ph-caret-down caret" aria-hidden="true"></i>
+                </div>
+              </div>
+
+              <div class="composer-actions">
+                <div class="k-stepper" role="group" aria-label="Number of results">
+                  <span class="k-label">Show</span>
+                  <button type="button" data-k="3" class="is-active" aria-pressed="true">3</button>
+                  <button type="button" data-k="5" aria-pressed="false">5</button>
+                  <button type="button" data-k="10" aria-pressed="false">10</button>
+                </div>
+                <label class="strict-toggle" title="Return only vendors matching the selected category and location">
+                  <input type="checkbox" id="strictToggle" />
+                  <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+                  <span>Strict</span>
+                </label>
+                <button class="send-btn" type="submit" id="sendBtn" aria-label="Search vendors">
+                  <i class="ph ph-arrow-up" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          <p class="composer-alert" id="composerAlert" role="alert" hidden>
+            <i class="ph ph-warning-circle" aria-hidden="true"></i>
+            <span id="composerAlertText"></span>
+          </p>
+          <div class="composer-foot" id="composerHint">
+            <span class="hint"><kbd>Enter</kbd> search <span class="hint-sep">·</span> <kbd>Shift</kbd> + <kbd>Enter</kbd> newline</span>
+            <span class="composer-note"><i class="ph ph-info" aria-hidden="true"></i>Filters are soft boosts unless strict is on.</span>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <div class="sr-only" role="status" aria-live="polite" id="liveStatus"></div>
+
+  <dialog class="modal" id="howDialog" aria-labelledby="howTitle">
+    <div class="modal-inner">
+      <div class="modal-head">
+        <span class="modal-eyebrow">How it works</span>
+        <button class="icon-btn modal-close" type="button" data-close-dialog aria-label="Close dialog">
+          <i class="ph ph-x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <h2 id="howTitle">Semantic retrieval, then hybrid re-ranking.</h2>
+      <p class="modal-lede">Sourcecraft embeds the brief and every vendor profile with all-MiniLM-L6-v2, retrieves candidates from FAISS, then blends category and location signals.</p>
+
+      <ol class="how-steps">
+        <li>
+          <span class="step-num">01</span>
+          <div>
+            <h3>Profiles become vectors</h3>
+            <p>Each vendor's name, description, capabilities and certifications are combined and encoded by all-MiniLM-L6-v2 into 384 numbers.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">02</span>
+          <div>
+            <h3>The brief becomes a vector</h3>
+            <p>The query is encoded the same way, so “precision turning” can match a profile that says “CNC machining” without sharing a keyword.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">03</span>
+          <div>
+            <h3>FAISS retrieves candidates</h3>
+            <p>Cosine similarity ranks the closest vendor vectors using a FAISS IndexFlatIP index — exact nearest-neighbour search over the full catalogue.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">04</span>
+          <div>
+            <h3>Signals are blended</h3>
+            <p>Category and location adjust the ranking. Strict mode turns the selected filters into hard constraints before scoring.</p>
+          </div>
+        </li>
+      </ol>
+
+      <div class="formula-card">
+        <span class="formula-label">Default blended score</span>
+        <code><span class="f-sem">0.70 × semantic</span> + <span class="f-cat">0.20 × category</span> + <span class="f-loc">0.10 × location</span></code>
+        <p>Weights renormalise over whichever signals you request. Scores are cosine-based (0–1), not calibrated probabilities.</p>
+      </div>
+
+      <div class="modal-foot">
+        <span>FAISS · all-MiniLM-L6-v2 · 40 synthetic vendors</span>
+        <button class="btn-primary" type="button" data-close-dialog>Got it</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="/static/js/app.js" defer></script>
+</body>
+</html>

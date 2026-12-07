@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: sourcecraft
+    runtime: docker
+    # Note: Render 'free' / 'starter' only include 512 MB RAM, which is tight for PyTorch + MiniLM.
+    # Switch to 'standard' (2 GB RAM) if the container hits Out-Of-Memory (OOM) errors.
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "10000"
