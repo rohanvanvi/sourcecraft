@@ -121,4 +121,4 @@ If deploying to Render, connect this repository as a Blueprint (`render.yaml`) o
 
 ## Author
 
-Developed by **Rohan Vanvi** ([GitHub](https://github.com/rohanvanvi/sourcecraft)).
+Developed by **[Rohan Vanvi](https://rohanvanvi.vercel.app)** · [GitHub](https://github.com/rohanvanvi/sourcecraft).

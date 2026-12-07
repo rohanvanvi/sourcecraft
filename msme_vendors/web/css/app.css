@@ -62,7 +62,7 @@
   --shadow-lg: 0 32px 80px rgba(0, 0, 0, 0.55);
   --backdrop: rgba(2, 2, 4, 0.68);
 
-  --content: 960px;
+  --content: clamp(960px, 74vw, 1260px);
   --sidebar-width: 240px;
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
 
@@ -290,12 +290,42 @@ kbd {
 
 .workspace {
   position: relative;
+  isolation: isolate;
   display: flex;
   flex: 1;
   flex-direction: column;
   min-width: 0;
   height: 100dvh;
+  overflow: hidden;
   background: var(--bg);
+}
+
+.workspace:has(.thread:not(.has-turns))::before {
+  position: absolute;
+  top: 52px;
+  right: 0;
+  left: 0;
+  z-index: 0;
+  height: 440px;
+  pointer-events: none;
+  content: "";
+  background: radial-gradient(ellipse 75% 100% at 38% 0%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 72%);
+}
+
+.workspace:has(.thread:not(.has-turns))::after {
+  position: absolute;
+  top: 52px;
+  right: 0;
+  left: 0;
+  z-index: 0;
+  height: 380px;
+  pointer-events: none;
+  content: "";
+  background-image: radial-gradient(circle, var(--line) 1px, transparent 1px);
+  background-size: 18px 18px;
+  opacity: 0.55;
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 82%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 82%);
 }
 
 /* --------------------------------------------------------------------------
@@ -942,10 +972,19 @@ kbd {
    -------------------------------------------------------------------------- */
 
 .thread-scroll {
+  position: relative;
+  z-index: 1;
+  display: flex;
   flex: 1;
+  flex-direction: column;
   overflow-x: hidden;
   overflow-y: auto;
   scroll-behavior: smooth;
+}
+
+.workspace:has(.thread:not(.has-turns)) .thread-scroll {
+  flex: 0 1 auto;
+  margin-block: auto 0;
 }
 
 .thread {
@@ -955,42 +994,17 @@ kbd {
   margin: 0 auto;
 }
 
+.workspace:has(.thread:not(.has-turns)) .thread {
+  padding: 28px 32px 16px;
+}
+
 .thread.has-turns .hero {
   display: none;
 }
 
 .hero {
   position: relative;
-  isolation: isolate;
-  padding: 58px 0 0;
-}
-
-.hero::before {
-  position: absolute;
-  top: -120px;
-  right: -18%;
-  left: -18%;
-  z-index: -1;
-  height: 460px;
-  pointer-events: none;
-  content: "";
-  background: radial-gradient(ellipse at 32% 0%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 62%);
-}
-
-.hero::after {
-  position: absolute;
-  top: -52px;
-  right: -18%;
-  left: -18%;
-  z-index: -2;
-  height: 420px;
-  pointer-events: none;
-  content: "";
-  background-image: radial-gradient(circle, var(--line) 1px, transparent 1px);
-  background-size: 18px 18px;
-  opacity: 0.55;
-  mask-image: linear-gradient(to bottom, #000 0%, transparent 82%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 82%);
+  padding: 0;
 }
 
 .hero-badge {
@@ -1193,6 +1207,16 @@ kbd {
   font-family: var(--font-mono);
   font-size: 9px;
   letter-spacing: 0.01em;
+}
+
+.hero-disclaimer a {
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 120ms ease;
+}
+
+.hero-disclaimer a:hover {
+  color: var(--ink);
 }
 
 /* --------------------------------------------------------------------------
@@ -2172,9 +2196,18 @@ kbd {
    -------------------------------------------------------------------------- */
 
 .composer-dock {
+  position: relative;
+  z-index: 1;
   flex: none;
-  padding: 8px 32px 15px;
+  padding: 8px 32px 22px;
   background: linear-gradient(to top, var(--bg) 64%, transparent);
+}
+
+.workspace:has(.thread:not(.has-turns)) .composer-dock {
+  margin-block: 0 auto;
+  padding-top: 12px;
+  padding-bottom: 24px;
+  background: transparent;
 }
 
 .composer {
@@ -2797,22 +2830,35 @@ kbd {
     font-size: 7.5px;
   }
 
+  .workspace:has(.thread:not(.has-turns)) .thread-scroll {
+    flex: 1;
+    margin-block: 0;
+  }
+
+  .workspace:has(.thread:not(.has-turns)) .thread {
+    padding: 0 16px 32px;
+  }
+
+  .workspace:has(.thread:not(.has-turns)) .composer-dock {
+    margin-block: 0;
+    padding: 7px 12px 10px;
+    background: linear-gradient(to top, var(--bg) 64%, transparent);
+  }
+
+  .workspace:has(.thread:not(.has-turns))::before {
+    height: 320px;
+  }
+
+  .workspace:has(.thread:not(.has-turns))::after {
+    height: 280px;
+  }
+
   .thread {
     padding: 0 16px 32px;
   }
 
   .hero {
     padding-top: 30px;
-  }
-
-  .hero::before {
-    top: -90px;
-    height: 340px;
-  }
-
-  .hero::after {
-    top: -40px;
-    height: 320px;
   }
 
   .hero-title {
